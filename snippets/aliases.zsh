@@ -227,6 +227,7 @@ alias gitlg="git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Crese
 alias gcom="git commit -m $@"
 alias rmgitd="find . -type d -name ".git" -exec rm -rf {} +"
 alias gds="git diff --staged"
+alias gd="git diff"
 
 # terminal
 alias term-size='echo "Rows=$(tput lines) Cols=$(tput cols)"'
