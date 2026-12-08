@@ -224,7 +224,7 @@ zinit ice lucid wait from"gh-r" as"program" pick"lazygit"
 zinit light jesseduffield/lazygit
 
 # forgit
-zinit ice wait"1" lucid atload'unalias grc gp gss; source $SNIPPETS/aliases.zsh'
+zinit ice wait"1" lucid atload'unalias grc gp gss gd; source $SNIPPETS/aliases.zsh'
 zinit light 'wfxr/forgit'
 
 
@@ -296,7 +296,7 @@ else
 fi
 
 # Prompt: Oh-My-Posh
-eval "$(oh-my-posh init zsh --config $HOME/.cache/oh-my-posh/themes/pure.omp.json)"
+eval "$(oh-my-posh init zsh --config $HOME/.cache/oh-my-posh/themes/iterm2.omp.json)"
 
 # translate-shell completion
 compdef _gnu_generic trans
