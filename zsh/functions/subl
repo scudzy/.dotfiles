@@ -1,0 +1,43 @@
+  local exe="/c/Program Files/Sublime Text/subl.exe"
+
+  case "$1" in
+    -h|--help)
+      cat <<'EOF'
+subl - open WSL files in Sublime Text for Windows
+
+Usage:
+  subl                  Open Sublime Text with no file
+  subl FILE             Open one file
+  subl FILE1 FILE2 ...  Open several files
+  subl -h, --help       Show this help
+
+Examples:
+  subl notes.txt
+  subl ~/project/main.py ~/project/README.md
+  subl /etc/hosts
+
+Notes:
+  - Linux paths are converted to Windows UNC paths with wslpath.
+  - Files that do not exist yet are created when you save.
+EOF
+      return 0
+      ;;
+  esac
+
+  if [ ! -x "$exe" ]; then
+    echo "subl: cannot find Sublime Text at: $exe" >&2
+    echo "Edit the 'exe' path in your ~/.zshrc." >&2
+    return 1
+  fi
+
+  if [ $# -eq 0 ]; then
+   "$exe"
+    return
+  fi
+
+  local args=()
+  for f in "$@"; do
+    args+=("$(wslpath -w "$f")")
+  done
+  "$exe" "${args[@]}"
+
