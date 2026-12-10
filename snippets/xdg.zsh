@@ -116,10 +116,10 @@ fi
 #
 # curl
 #
-if command -v curl &> /dev/null; then
-  export CURL_HOME="$XDG_CONFIG_HOME"/.curlrc
-  [[ $VERIFY_XDG == true ]] && verify_appfile "$CURL_HOME" "$HOME"/.curlrc
-fi
+# if command -v curl &> /dev/null; then
+#   export CURL_HOME="$XDG_CONFIG_HOME"/.curlrc
+#   [[ $VERIFY_XDG == true ]] && verify_appfile "$CURL_HOME" "$HOME"/.curlrc
+# fi
 
 #
 # ruby gem
@@ -172,17 +172,17 @@ fi
 #
 # npm
 #
-if command -v npm &> /dev/null; then
-  npmrc=$(cat <<EOF
-prefix=\${XDG_DATA_HOME}/npm
-cache=\${XDG_CACHE_HOME}/npm
-tmp=\${XDG_CACHE_HOME}/npm/tmp
-init-module=\${XDG_CONFIG_HOME}/npm/config/npm-init.js
-EOF
-)
-  export NPM_CONFIG_USERCONFIG=$XDG_CONFIG_HOME/npm/npmrc
-  [[ $VERIFY_XDG == true ]] && verify_appfile "$NPM_CONFIG_USERCONFIG" "$HOME"/.npmrc "$npmrc"
-fi
+# if command -v npm &> /dev/null; then
+#   npmrc=$(cat <<EOF
+# prefix=\${XDG_DATA_HOME}/npm
+# cache=\${XDG_CACHE_HOME}/npm
+# tmp=\${XDG_CACHE_HOME}/npm/tmp
+# init-module=\${XDG_CONFIG_HOME}/npm/config/npm-init.js
+# EOF
+# )
+#   export NPM_CONFIG_USERCONFIG=$XDG_CONFIG_HOME/npm/npmrc
+#   [[ $VERIFY_XDG == true ]] && verify_appfile "$NPM_CONFIG_USERCONFIG" "$HOME"/.npmrc "$npmrc"
+# fi
 
 #
 # python
@@ -262,10 +262,3 @@ EOF
 [[ $VERIFY_XDG == true ]] && verify_appfile "$WGETRC" "$HOME"/.wgetrc "$wgetrc_contents"
 fi
 
-#
-# z
-#
-if command -v z &> /dev/null; then
-  export _Z_DATA="$XDG_DATA_HOME/z/data"
-  verify_appfile "$_Z_DATA" "$HOME"/.z
-fi

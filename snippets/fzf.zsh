@@ -1,5 +1,5 @@
 # --- FZF Environment Variables ---
-export FZF_DEFAULT_COMMAND="fd --type file --hidden --follow --exclude .git --color=always"
+export FZF_DEFAULT_COMMAND="fd --type file --hidden --follow --exclude .git"
 
 # Color Ayu Mirage
 export FZF_DEFAULT_OPTS="
@@ -21,6 +21,10 @@ export FZF_CTRL_R_OPTS="
 export FZF_CTRL_T_OPTS="
         --preview 'bat -n --color=always {}'
         --bind 'ctrl-/:change-preview-window(down|hidden|)'"
+
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND="fd --type d --hidden --follow --exclude .git"
+export FZF_ALT_C_OPTS="--preview 'ls -1p --color=always {} | head -200'"
 
 # Use fd (https://github.com/sharkdp/fd) instead of the default find
 # command for listing path candidates.
@@ -51,6 +55,25 @@ _fzf_comprun() {
 }
 
 # --- FZF Zstyles (Completions) ---
+
+# Required: stop zsh's own menu so fzf-tab can take over
+zstyle ':completion:*' menu no
+
+# Show a folder preview when completing cd
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -1p --color=always $realpath'
+
+# Case-insensitive matching
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+
+# Switch between groups (for example files vs options) with < and >
+zstyle ':fzf-tab:*' switch-group '<' '>'
+
+zstyle ':completion:*' menu select              # arrow-key menu on the second Tab
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'   # ignore case
+
+zstyle ':completion:*' file-sort name
+zstyle ':completion:*' special-dirs true
+
 zstyle ':completion:*:*:git:*' fzf-search-display true
 zstyle ':completion:*' fzf-search-display true
 
@@ -62,7 +85,7 @@ zstyle ':completion::*:git::git,add,*' fzf-completion-opts --preview='git -c col
 
 # Complex Git Subcommand Preview
 zstyle ':completion::*:git::*,[a-z]*' fzf-completion-opts --preview='
-        eval set -- {+1}
-        for arg in "$@"; do
-           { git diff --color=always -- "$arg" | git log --color=always "$arg" } 2>/dev/null
-        done'
+  eval set -- {+1}
+  for arg in "$@"; do
+    { git diff --color=always -- "$arg"; git log --color=always "$arg"; } 2>/dev/null
+  done'
