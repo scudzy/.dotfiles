@@ -25,9 +25,6 @@ export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export XDG_CONFIG_DIRS="/etc/xdg"
 export XDG_DATA_DIRS="/usr/local/share:/usr/share:/usr/share/gnome"
 export XDG_DOTS="$DOTFILES"
-export XDG_MENU_PREFIX=debian-
-export XDG_CURRENT_DESKTOP="xfce4"
-export XDG_SESSION_TYPE=x11
 export XDG_SESSION_CLASS=user
 
 # User Dirs
@@ -42,12 +39,9 @@ fi
 
 # Display & GUI (GWSL / X11)
 export DISPLAY="127.0.0.1:0.0"
-export LIBGL_ALWAYS_SOFTWARE=1
+export GALLIUM_DRIVER=d3d12
 export LIBVA_DRIVER_NAME=d3d12
-export GDK_BACKEND=x11
-export QT_FONT_DPI=96
-export QT_SCALE_FACTOR=2
-export QT_QPA_PLATFORM=xcb
+export QT_QPA_PLATFORM="wayland;xcb"
 export NO_AT_BRIDGE=1
 
 # Authority & Session
@@ -74,6 +68,7 @@ export PYTHONSTARTUP="$DOTFILES/.pythonrc"
 
 # Pass & Rclone
 export PASSWORD_STORE_DIR="$HOME/.password-store"
+export PASSWORD_STORE_CLIP_TIME=30
 export PASSWORD_STORE_ENABLE_EXTENSIONS="true"
 export PASSWORD_STORE_EXTENSIONS_DIR="$HOME/.password-store/.extensions"
 export PASSWORD_STORE_GENERATED_LENGTH="20"
@@ -81,8 +76,8 @@ export RCLONE_PASSWORD_COMMAND="pass scudzyDB/garbage/wsl2/rclone-deb12"
 
 # Zsh History File & Sizes
 export HISTFILE="$XDG_STATE_HOME/zsh/.zsh_history"
-export HISTSIZE=500000
-export SAVEHIST=1000000
+export HISTSIZE=100000        # Lines kept in active memory
+export SAVEHIST=100000        # Lines saved to the history file on disk
 export HISTORY_IGNORE="(ls|cd|pwd|exit|sudo reboot|history|cd -|cd ..)"
 
 # Locale & Language
@@ -94,8 +89,8 @@ export LESS="-F -i -J -M -R -W -x4 -X -z-4"
 
 # Default Applications
 export EDITOR="nvim"
-export VISUAL="neovide"
-export BROWSER="explorer.exe"
+export VISUAL="subl"
+export BROWSER="chromium"
 export NAVI_FZF_OVERRIDES_VAR='--height 3'
 
 # Ripgrep
@@ -110,7 +105,25 @@ export EZA_CONFIG_DIR="$XDG_CONFIG_HOME/eza"
 export ZSH_COLORIZE_TOOL="chroma"
 
 # Forgit
-export FORGIT_ADD_FZF_OPTS="--preview-window=right:60%:wrap --ansi"
-export FORGIT_DIFF_FZF_OPTS="--preview-window=right:70%:wrap --ansi"
+export FORGIT_ADD_FZF_OPTS="--preview-window=right:50%:wrap --ansi"
+export FORGIT_DIFF_FZF_OPTS="--preview-window=right:50%:wrap --ansi"
 export FORGIT_DIFF_PAGER="delta --syntax-theme=TwoDark"
 export FORGIT_PREVIEW_PAGER="delta --paging=never --syntax-theme=TwoDark"
+
+# z.lua
+export _ZL_DATA="$HOME/.zlua"
+
+# Modern GPG setup
+export GPG_TTY=$TTY
+export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+
+# FZF completion trigger
+export FZF_COMPLETION_TRIGGER='**'
+
+# Safer library path
+export LD_LIBRARY_PATH="/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+# Correct pnpm block (using Zsh native unique path array)
+export PNPM_HOME="$HOME/.local/share/pnpm"
+typeset -U path PATH
+path=("$PNPM_HOME/bin" $path)

@@ -20,6 +20,7 @@ export _ZL_FZF_FLAG="--height 40% --reverse --border --ansi"
 # Ensure custom functions and completions are added to fpath BEFORE compinit
 typeset -gU fpath path cdpath manpath
 fpath=( "$ZDOTDIR/functions" "$ZDOTDIR/completions" $fpath )
+fpath+=~/.zfunc
 
 # Autoload custom functions from $ZDOTDIR/functions
 autoload -Uz $ZDOTDIR/functions/*(.:t)
@@ -30,15 +31,20 @@ autoload -Uz compinit
 local zcompdump="${ZDOTDIR:-$HOME}/.zcompdump"
 
 if [[ -s "$zcompdump" && $(( EPOCHSECONDS - $(zstat +mtime "$zcompdump") )) -lt 86400 ]]; then
-  compinit -C -d "$zcompdump"
+ compinit -C -d "$zcompdump"
 else
-  compinit -d "$zcompdump"
+ compinit -d "$zcompdump"
 fi
 
 # Background compile zcompdump if missing or outdated
 if [[ -s "$zcompdump" && ! "$zcompdump.zwc" -nt "$zcompdump" ]]; then
   zcompile "$zcompdump" &!
 fi
+
+_comp_options+=(globdots)
+
+# translate-shell completion
+compdef _gnu_generic trans
 
 # Load Zinit Plugin Manager
 if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
@@ -51,10 +57,14 @@ fi
 source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
 
 # --- Core UI & Highlighting Plugins ---
+# FZF-Tab
 zinit ice wait'0a' lucid
-zinit light zsh-users/zsh-autosuggestions
+zinit light Aloxaf/fzf-tab
 
 zinit ice wait'0b' lucid
+zinit light zsh-users/zsh-autosuggestions
+
+zinit ice wait'0c' lucid
 zinit light zdharma-continuum/fast-syntax-highlighting
 
 # Zinit annex modules
@@ -78,14 +88,6 @@ zinit ice wait"0a" lucid; zinit snippet "$SNIPPETS/keybindings.zsh"
 zinit ice wait"0a" lucid; zinit snippet "$SNIPPETS/env.zsh"
 zinit ice wait"0a" lucid; zinit snippet "$SNIPPETS/functions.zsh"
 
-# dircolors: Only run if it exists
-if [ -x /usr/bin/dircolors ]; then
-    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
-    export LS_COLORS="$LS_COLORS:ow=30;44:"
-    zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
-    zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#)*=0=01;31'
-fi
-
 # Extra completions (Turbo Mode)
 zinit ice wait'0' lucid blockf atpull'zinit creinstall -q .'
 zinit light zsh-users/zsh-completions
@@ -94,18 +96,15 @@ zinit light zsh-users/zsh-completions
 zinit wait"!" lucid for \
     OMZL::directories.zsh \
     OMZL::clipboard.zsh \
-    OMZL::history.zsh \
     OMZL::git.zsh
 
 # Oh My Zsh plugins
 zinit wait"1" lucid for \
     OMZP::sudo \
-    OMZP::fzf \
     OMZP::colorize \
     OMZP::colored-man-pages \
     atload"unalias grv" OMZP::git \
     OMZP::python
-    # OMZP::tmux
 
 # Fast standalone binaries from GitHub Releases
 zinit wait"2" lucid from"gh-r" as"null" for \
@@ -155,7 +154,7 @@ zinit ice wait"3" lucid from"gh-r" as"command" bpick"*linux-amd64.tar.gz" \
 zinit light fastfetch-cli/fastfetch
 
 # z.lua
-zinit ice wait'!0' lucid
+zinit ice wait lucid atload'source ~/.dotfiles/snippets/zlua.zsh'
 zinit light skywind3000/z.lua
 
 # ziggity
@@ -180,8 +179,8 @@ zinit light dundee/gdu
 
 # dust
 zinit ice lucid wait as"command" from"gh-r" mv"dust*x86_64*linux-gnu/dust -> dust" bpick"dust*x86_64*linux-gnu*" pick"dust" \
-        dl="https://raw.githubusercontent.com/bootandy/dust/master/completions/_dust" \
-        dl="https://raw.githubusercontent.com/bootandy/dust/master/man-page/dust.1" \
+        dl="https://raw.githubusercontent.com/bootandy/dust/master/completions/_dust;
+        https://raw.githubusercontent.com/bootandy/dust/master/man-page/dust.1" \
         atclone"
         mv -vf *.1 ${ZINIT[MAN_DIR]}/man1
         rm -rfv dust-*"
@@ -199,10 +198,10 @@ zinit light alecthomas/chroma
 # fzf binary, completion & key bindings
 zinit for \
         as'command' \
-        dl="https://raw.githubusercontent.com/junegunn/fzf/master/shell/key-bindings.zsh" \
-        dl="https://raw.githubusercontent.com/junegunn/fzf/master/shell/completion.zsh -> _fzf" \
-        dl="https://raw.githubusercontent.com/junegunn/fzf/master/man/man1/fzf.1" \
-        dl="https://raw.githubusercontent.com/junegunn/fzf/master/man/man1/fzf-tmux.1" \
+        dl="https://raw.githubusercontent.com/junegunn/fzf/master/shell/key-bindings.zsh;
+        https://raw.githubusercontent.com/junegunn/fzf/master/shell/completion.zsh -> _fzf;
+        https://raw.githubusercontent.com/junegunn/fzf/master/man/man1/fzf.1;
+        https://raw.githubusercontent.com/junegunn/fzf/master/man/man1/fzf-tmux.1" \
         from'gh-r' \
         null \
         pick'fzf' \
@@ -211,31 +210,26 @@ zinit for \
         mv -vf *.1 ${ZINIT[MAN_DIR]}/man1" \
       @junegunn/fzf
 
-# FZF-Tab
-zinit ice wait'0' lucid
-zinit light Aloxaf/fzf-tab
-
 # Load all FZF variables, functions, and zstyles
-zinit ice wait"0b" lucid
+zinit ice wait"2b" lucid
 zinit snippet "$SNIPPETS/fzf.zsh"
 
 # Lazygit
 zinit ice lucid wait from"gh-r" as"program" pick"lazygit"
 zinit light jesseduffield/lazygit
 
-# forgit
-zinit ice wait"1" lucid atload'unalias grc gp gss gd; source $SNIPPETS/aliases.zsh'
+# forgit (its `grc` alias would shadow the grc command used below)
+zinit ice wait"1" lucid atload'unalias grc gp gss gd 2>/dev/null'
 zinit light 'wfxr/forgit'
 
+# Aliases: their own snippet line, loaded after OMZ git / forgit so ours win
+zinit ice wait"2" lucid; zinit snippet "$SNIPPETS/aliases.zsh"
 
+# nvim
 zinit ice lucid wait as"command" from"gh-r" bpick"*linux-x86_64.tar.gz" \
-      pick"nvim-linux-x86_64/bin/nvim"
+      pick"nvim-linux-x86_64/bin/nvim" \
+      multisrc"$SNIPPETS/xdg.zsh $HOME/.cargo/env"
 zinit light neovim/neovim
-
-# Neovide
-zinit ice lucid wait as"command" from"gh-r" bpick"*linux*" pick"neovide/neovide" \
-      multisrc"$SNIPPETS/xdg.zsh $HOME/.cargo/env /etc/grc.zsh"
-zinit light neovide/neovide
 
 # oxipng and snippets
 zinit ice wait"0b" lucid from"gh-r" \
@@ -250,12 +244,15 @@ if (( $+commands[grc] )) && [[ -d /usr/share/grc ]]; then
     done
 fi
 
-# Terminal settings (Only apply outside of tmux)
-if [ -z "$TMUX" ]; then
+# --- Terminal ----------------------------------------------------------------
+# Only force a 256-colour TERM when nothing better is set, so kitty, WezTerm,
+# tmux etc. keep their own value.
+if [[ -z $TMUX && ( -z $TERM || $TERM == dumb || $TERM == xterm ) ]]; then
     export TERM="xterm-256color"
 fi
 
 # Bathelp
+# Colourised --help:  help <command>
 alias bathelp='bat --plain --language=help'
 help() {
     "$@" --help 2>&1 | bathelp
@@ -272,39 +269,67 @@ _fzf_complete_pass() {
   )
 }
 
-# Browserpass GnuPG Agent
-PIDFOUND=$(pgrep gpg-agent)
-if [ -n "$PIDFOUND" ]; then
-    export GPG_AGENT_INFO="$HOME/.gnupg/S.gpg-agent:$PIDFOUND:1"
-    export GPG_TTY=$(tty)
-    export SSH_AUTH_SOCK="$HOME/.gnupg/S.gpg-agent.ssh"
-    unset SSH_AGENT_PID
+# --- GnuPG agent -------------------------------------------------------------
+# GnuPG 2.1+ finds the agent by itself; GPG_AGENT_INFO / DIRMNGR_INFO are obsolete.
+export GPG_TTY=$TTY
+for _gsock in "${XDG_RUNTIME_DIR:-/run/user/$UID}/gnupg/S.gpg-agent.ssh" "$HOME/.gnupg/S.gpg-agent.ssh"; do
+    if [[ -S $_gsock ]]; then
+        export SSH_AUTH_SOCK=$_gsock
+        unset SSH_AGENT_PID
+        break
+    fi
+done
+unset _gsock
+
+# # Fastfetch greeting
+# if [[ -o Login ]]; then
+#     fastfetch #-c ~/.config/fastfetch/archey.jsonc
+# else
+#     fastfetch -c ~/.config/fastfetch/examples/8.jsonc
+# fi
+
+# # Prompt: Oh-My-Posh
+# eval "$(oh-my-posh init zsh --config $HOME/.cache/oh-my-posh/themes/iterm2.omp.json)"
+
+# --- Greeting ----------------------------------------------------------------
+# Set ZSH_NO_FETCH=1 to skip it (for example in benchmarks).
+if (( $+commands[fastfetch] )) && [[ -z ${ZSH_NO_FETCH:-} ]]; then
+    if [[ -o login ]]; then
+        fastfetch
+    else
+        fastfetch -c ~/.config/fastfetch/examples/8.jsonc
+    fi
 fi
-PIDFOUND=$(pgrep dirmngr)
-if [ -n "$PIDFOUND" ]; then
-    export DIRMNGR_INFO="$HOME/.gnupg/S.dirmngr:$PIDFOUND:1"
+
+# --- Prompt: oh-my-posh ------------------------------------------------------
+# The init script is cached instead of generated on every start. It is rebuilt
+# when the theme file or the oh-my-posh binary is newer than the cache.
+if (( $+commands[oh-my-posh] )); then
+    _omp_theme="$HOME/.cache/oh-my-posh/themes/iterm2.omp.json"
+    _omp_cache="${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-posh/init.zsh"
+    if [[ ! -s $_omp_cache || $_omp_theme -nt $_omp_cache || $commands[oh-my-posh] -nt $_omp_cache ]]; then
+        mkdir -p "${_omp_cache:h}"
+        oh-my-posh init zsh --config "$_omp_theme" >| "$_omp_cache"
+    fi
+    source "$_omp_cache"
+    unset _omp_theme _omp_cache
 fi
-unset PIDFOUND
-
-DISABLE_CORRECTION="true"
-
-# Fastfetch greeting
-if [[ -o Login ]]; then
-    fastfetch #-c ~/.config/fastfetch/archey.jsonc
-else
-    fastfetch -c ~/.config/fastfetch/examples/8.jsonc
-fi
-
-# Prompt: Oh-My-Posh
-eval "$(oh-my-posh init zsh --config $HOME/.cache/oh-my-posh/themes/iterm2.omp.json)"
-
-# translate-shell completion
-compdef _gnu_generic trans
 
 [[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
 
-# FZF completion trigger
-export FZF_COMPLETION_TRIGGER='**'
+# # Safer library path
+# export LD_LIBRARY_PATH=/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+
+# # Correct pnpm block
+# export PNPM_HOME="$HOME/.local/share/pnpm"
+# case ":$PATH:" in
+#   *":$PNPM_HOME/bin:"*) ;;
+#   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+# esac
+
+# bind tab and double tab
+bindkey '^I' expand-or-complete   # Tab: normal completion
+bindkey '^[^I' fzf-tab-complete   # Alt + Tab: fzf popup
 
 # Calculate and display shell startup time
 _print_shell_load_time() {
@@ -317,14 +342,4 @@ _print_shell_load_time() {
 
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _print_shell_load_time
-export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$LD_LIBRARY_PATH
-
-# pnpm
-export PNPM_HOME="$HOME/.local/share/pnpm"
-case ":$PATH:" in
-  ":$PNPM_HOME/bin:"*) ;;
-  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-esac
-# pnpm end
-
-fpath+=~/.zfunc; autoload -Uz compinit; compinit
+# sudo mount -a
