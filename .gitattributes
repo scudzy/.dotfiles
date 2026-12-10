@@ -1,5 +1,5 @@
 # Auto-detect text files and normalize line endings to LF in the repository
-* text=auto
+* text eol=lf
 
 # Source code and documentation (force LF line endings)
 *.js text eol=lf
