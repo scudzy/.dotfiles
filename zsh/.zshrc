@@ -191,10 +191,6 @@ zinit ice as"program" atclone"make PREFIX=$ZPFX install" \
         src"$HOME/.local/share/zinit/plugins/tj---git-extras/etc/git-extras-completion.zsh"
 zinit light tj/git-extras
 
-# Chroma
-zinit ice lucid wait as"program" from"gh-r" bpick"chroma-*-linux-amd64.*"
-zinit light alecthomas/chroma
-
 # fzf binary, completion & key bindings
 zinit for \
         as'command' \
@@ -342,4 +338,3 @@ _print_shell_load_time() {
 
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _print_shell_load_time
-# sudo mount -a
