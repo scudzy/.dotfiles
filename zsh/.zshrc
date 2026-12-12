@@ -277,23 +277,13 @@ for _gsock in "${XDG_RUNTIME_DIR:-/run/user/$UID}/gnupg/S.gpg-agent.ssh" "$HOME/
 done
 unset _gsock
 
-# # Fastfetch greeting
-# if [[ -o Login ]]; then
-#     fastfetch #-c ~/.config/fastfetch/archey.jsonc
-# else
-#     fastfetch -c ~/.config/fastfetch/examples/8.jsonc
-# fi
-
-# # Prompt: Oh-My-Posh
-# eval "$(oh-my-posh init zsh --config $HOME/.cache/oh-my-posh/themes/iterm2.omp.json)"
-
 # --- Greeting ----------------------------------------------------------------
 # Set ZSH_NO_FETCH=1 to skip it (for example in benchmarks).
 if (( $+commands[fastfetch] )) && [[ -z ${ZSH_NO_FETCH:-} ]]; then
     if [[ -o login ]]; then
-        fastfetch
+        fastfetch -c ~/.config/fastfetch/presets/examples/13.jsonc
     else
-        fastfetch -c ~/.config/fastfetch/examples/8.jsonc
+        fastfetch -c ~/.config/fastfetch/presets/examples/21.jsonc
     fi
 fi
 
@@ -312,16 +302,6 @@ if (( $+commands[oh-my-posh] )); then
 fi
 
 [[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
-
-# # Safer library path
-# export LD_LIBRARY_PATH=/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-
-# # Correct pnpm block
-# export PNPM_HOME="$HOME/.local/share/pnpm"
-# case ":$PATH:" in
-#   *":$PNPM_HOME/bin:"*) ;;
-#   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
-# esac
 
 # bind tab and double tab
 bindkey '^I' expand-or-complete   # Tab: normal completion
