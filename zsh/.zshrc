@@ -291,7 +291,7 @@ fi
 # The init script is cached instead of generated on every start. It is rebuilt
 # when the theme file or the oh-my-posh binary is newer than the cache.
 if (( $+commands[oh-my-posh] )); then
-    _omp_theme="$HOME/.cache/oh-my-posh/themes/iterm2.omp.json"
+    _omp_theme="$HOME/.cache/oh-my-posh/themes/patriksvensson.omp.json"
     _omp_cache="${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-posh/init.zsh"
     if [[ ! -s $_omp_cache || $_omp_theme -nt $_omp_cache || $commands[oh-my-posh] -nt $_omp_cache ]]; then
         mkdir -p "${_omp_cache:h}"
