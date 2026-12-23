@@ -71,10 +71,9 @@ zinit light zdharma-continuum/fast-syntax-highlighting
 zinit light-mode for \
   zdharma-continuum/zinit-annex-{'readurl','bin-gem-node','patch-dl','rust'}
 
-# Heavy plugins (Turbo Mode)
-zinit wait'1' lucid for \
-    zdharma-continuum/history-search-multi-word \
-    zsh-users/zsh-history-substring-search
+# history-search-multi-word
+zinit ice wait'1' lucid atload'bindkey '^R' fzf-history-widget'
+zinit light zdharma-continuum/history-search-multi-word
 
 # diff-so-fancy
 zinit ice wait"1" lucid as"program" pick"bin/git-dsf"
@@ -281,7 +280,7 @@ unset _gsock
 # Set ZSH_NO_FETCH=1 to skip it (for example in benchmarks).
 if (( $+commands[fastfetch] )) && [[ -z ${ZSH_NO_FETCH:-} ]]; then
     if [[ -o login ]]; then
-        fastfetch -c ~/.config/fastfetch/presets/examples/13.jsonc
+        fastfetch -c ~/.config/fastfetch/presets/examples/27.jsonc
     else
         fastfetch -c ~/.config/fastfetch/presets/examples/21.jsonc
     fi
@@ -306,6 +305,9 @@ fi
 # bind tab and double tab
 bindkey '^I' expand-or-complete   # Tab: normal completion
 bindkey '^[^I' fzf-tab-complete   # Alt + Tab: fzf popup
+bindkey '^G' fzf-cd-widget
+# bindkey '^R' fzf-history-widget
+bindkey -r '^[c'
 
 # Calculate and display shell startup time
 _print_shell_load_time() {

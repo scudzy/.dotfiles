@@ -105,10 +105,24 @@ export EZA_CONFIG_DIR="$XDG_CONFIG_HOME/eza"
 export ZSH_COLORIZE_TOOL="chroma"
 
 # Forgit
-export FORGIT_ADD_FZF_OPTS="--preview-window=right:50%:wrap --ansi"
-export FORGIT_DIFF_FZF_OPTS="--preview-window=right:50%:wrap --ansi"
-export FORGIT_DIFF_PAGER="delta --syntax-theme=TwoDark"
-export FORGIT_PREVIEW_PAGER="delta --paging=never --syntax-theme=TwoDark"
+# Default for other forgit commands
+export FORGIT_FZF_DEFAULT_OPTS="--preview-window=down:80%:wrap"
+
+# Specific override for forgit add (ga)
+# export FORGIT_ADD_FZF_OPTS="--preview-window=down:50%:wrap --ansi"
+
+# Keep delta's internal side-by-side columns aligned 50/50 inside the bottom pane
+export FORGIT_PAGER='delta --side-by-side --width=${FZF_PREVIEW_COLUMNS:-$COLUMNS} --wrap-max-lines=2 --wrap-left-symbol="↩" --wrap-right-symbol="↪"'
+# export FORGIT_PAGER='delta --side-by-side --width=${FZF_PREVIEW_COLUMNS:-$COLUMNS}'
+
+# export FORGIT_ADD_FZF_OPTS="--preview-window=right:70%:wrap --ansi"
+# export FORGIT_DIFF_FZF_OPTS="--preview-window=right:70%:wrap --ansi"
+# export FORGIT_DIFF_PAGER="delta --syntax-theme=TwoDark"
+# export FORGIT_PREVIEW_PAGER="delta --paging=never --syntax-theme=TwoDark"
+# export FORGIT_FZF_DEFAULT_OPTS="--preview-window=down:80%:wrap"
+# export FORGIT_DIFF_DEFAULT_OPTS="--preview-window=right:50%:wrap"
+# export FORGIT_FZF_DEFAULT_OPTS="--preview-window=right:75%:wrap"
+# export FORGIT_PAGER='delta side-by-side --width=${FZF_PREVIEW_COLUMNS:-$COLUMNS}'
 
 # z.lua
 export _ZL_DATA="$HOME/.zlua"
@@ -118,7 +132,7 @@ export GPG_TTY=$TTY
 export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
 
 # FZF completion trigger
-export FZF_COMPLETION_TRIGGER='**'
+# export FZF_COMPLETION_TRIGGER='**'
 
 # Safer library path
 export LD_LIBRARY_PATH="/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
