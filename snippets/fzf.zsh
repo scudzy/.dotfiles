@@ -4,28 +4,41 @@ export FZF_DEFAULT_COMMAND="fd --type file --hidden --follow --exclude .git"
 # Color Ayu Mirage
 export FZF_DEFAULT_OPTS="
         --height=60% --layout=reverse
-        --inline-info --border --margin=1 --padding=1
+        --info=inline --border --margin=1 --padding=1
         --color=fg:#cbccc6,bg:#1f2430,hl:#707a8c
         --color=fg+:#707a8c,bg+:#191e2a,hl+:#ffcc66
         --color=info:#73d0ff,prompt:#707a8c,pointer:#cbccc6
         --color=marker:#73d0ff,spinner:#73d0ff,header:#d4bfff"
 
-export FZF_CTRL_R_OPTS="
-        --preview 'echo {}' --preview-window up:3:hidden:wrap
-        --bind 'ctrl-/:toggle-preview'
-        --bind 'ctrl-y:execute-silent(echo -n {2..} | clip.exe)+abort'
-        --color header:italic
-        --header 'Press CTRL-Y to copy command into clipboard'"
+# export FZF_CTRL_R_OPTS="
+#         --preview 'echo {2..} | bat -l sh --color=always --style=plain'
+#         --preview-window=right:50%:wrap
+#         --bind 'ctrl-/:change-preview-window(down|hidden|)'
+#         --bind 'ctrl-y:execute-silent(echo -n {2..} | clip.exe)+abort'
+#         --color header:italic
+#         --header 'Press CTRL-Y to copy command into clipboard'"
 
-## Preview file content using bat (https://github.com/sharkdp/bat)
+# ## Preview file content using bat (https://github.com/sharkdp/bat)
+# export FZF_CTRL_T_OPTS="
+#         --preview 'bat -n --color=always {}'
+#         --bind 'ctrl-/:change-preview-window(down|hidden|)'"
+
+export FZF_CTRL_R_OPTS="
+  --preview 'echo {2..} | bat -n -l sh --color=always'
+  --preview-window=right:50%:wrap
+  --bind 'ctrl-/:change-preview-window(down|hidden|)'
+  --bind 'ctrl-y:execute-silent(echo -n {2..} | clip.exe)+abort'
+  --color header:italic
+  --header 'Press CTRL-Y to copy command into clipboard'"
+
 export FZF_CTRL_T_OPTS="
-        --preview 'bat -n --color=always {}'
-        --bind 'ctrl-/:change-preview-window(down|hidden|)'"
+  --preview 'bat -n --color=always {}'
+  --preview-window=right:50%:wrap
+  --bind 'ctrl-/:change-preview-window(down|hidden|)'"
 
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND="fd --type d --hidden --follow --exclude .git"
-export FZF_ALT_C_OPTS="--preview 'ls -1p --color=always {} | head -200'"
-
+export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always {} | head -200'"
 # Use fd (https://github.com/sharkdp/fd) instead of the default find
 # command for listing path candidates.
 # - The first argument to the function ($1) is the base path to start traversal
@@ -80,7 +93,7 @@ zstyle ':completion:*' fzf-search-display true
 # Better ls preview using bat
 zstyle ':completion::*:ls::*' fzf-completion-opts --preview='bat --color=always --style=numbers --line-range :50 {1} 2>/dev/null || head -n 50 {1}'
 
-# Git add preview
+# # Git add preview
 zstyle ':completion::*:git::git,add,*' fzf-completion-opts --preview='git -c color.status=always status --short'
 
 # Complex Git Subcommand Preview
