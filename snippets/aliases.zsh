@@ -203,6 +203,7 @@ alias gcom="git commit -m"
 alias rmgitd="find . -type d -name ".git" -exec rm -rf {} +"
 alias gds="git diff --staged"
 alias gd="git diff"
+alias gitlog="git log --graph --abbrev-commit --decorate --date=relative --format=format:'%C(red)%h%C(reset) —— %C(bold blue)%an%C(reset): %C(white)%s%C(reset) %C(dim white) %C(bold green)(%ar)%C(reset) %C(bold yellow)%d%C(reset)' --all"
 
 # terminal
 alias term-size='echo "Rows=$(tput lines) Cols=$(tput cols)"'
