@@ -278,12 +278,14 @@ alias aliases='subl ~/.dotfiles/snippets/aliases.zsh &'
 alias tmux='tmux -f ~/.tmux.conf'
 alias chromium='chromium --ozone-platform=wayland'
 
-# Byparr on-demand controls (keeps RAM free when not streaming)
+# docker
 alias byparr-up='docker compose -f ~/docker/byparr/compose.yaml up -d && echo "Byparr started on http://127.0.0.1:8191"'
 alias byparr-down='docker compose -f ~/docker/byparr/compose.yaml down && echo "Byparr stopped"'
 alias byparr-logs='docker logs -f byparr'
 alias byparr-status='docker ps --filter "name=byparr" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
 alias byparr-stats='docker stats byparr --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}"'
-
-
+alias blog='docker logs -ft --tail 50 byparr'
+alias plog='docker logs -ft --tail 50 portainer'
+alias dstart='sudo systemctl start docker && docker start portainer byparr'
+alias dstop='docker stop portainer byparr && sudo systemctl stop docker.socket docker.service'
 
