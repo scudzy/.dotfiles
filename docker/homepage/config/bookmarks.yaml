@@ -3,16 +3,31 @@
 # https://gethomepage.dev/configs/bookmarks
 
 - Developer:
-    - Github:
-        - abbr: GH
-          href: https://github.com/
+      - Github:
+            - icon: github.png
+              abbr: GH
+              href: https://github.com/scudzy
+              description: scudzy Github
+
+      - Gitlab:
+            - icon: gitlab.png
+              href: https://gitlab.com/scudzy
+              description: scudzy Gitlab
 
 - Social:
-    - Reddit:
-        - abbr: RE
-          href: https://reddit.com/
+      - Reddit Modqueue:
+            - icon: reddit.png
+              href: https://old.reddit.com/r/mod/about/modqueue
+              description: Reddit Modqueue
+
+      - New Reddit:
+            - icon: reddit.png
+              href: https://sh.reddit.com/
+              description: New reddit
 
 - Entertainment:
-    - YouTube:
-        - abbr: YT
-          href: https://youtube.com/
+      - YouTube:
+            - icon: youtube.png
+              abbr: YT
+              href: https://youtube.com/
+              description: Youtube web

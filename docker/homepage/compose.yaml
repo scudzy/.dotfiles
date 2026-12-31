@@ -7,7 +7,8 @@ services:
     volumes:
       - ./config:/app/config
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ~/docker/homepage/config:/app/config
+      - ~/docker/homepage/public/fonts:/app/public/fonts
     environment:
       - HOMEPAGE_ALLOWED_HOSTS=localhost:3000,127.0.0.1:3000
     restart: unless-stopped
-

@@ -1,0 +1,11 @@
+@font-face {
+  font-family: "CodeNewRomanNerd";
+  src: url("/fonts/CodeNewRomanNerdFont-Regular.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+body,
+#__next {
+  font-family: "CodeNewRomanNerd", monospace !important;
+}
