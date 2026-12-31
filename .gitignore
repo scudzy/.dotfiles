@@ -10,6 +10,11 @@
 id_rsa
 id_ed25519
 
+# Folder
+data/
+volumes/
+logs/
+
 # Cloud Credentials
 .aws/
 .gcloud/
