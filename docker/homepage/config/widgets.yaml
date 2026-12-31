@@ -3,18 +3,20 @@
 # https://gethomepage.dev/configs/info-widgets/
 
 - resources:
-    cpu: true
-    memory: true
-    disk: /
-    label: wsl2
+      cpu: true
+      memory: true
+      disk: /
+      label: wsl2
 
 - search:
-    provider: google
-    target: _blank
+      provider: google
+      target: _self
+      focus: true
+      showSearchSuggestions: true
 
 - openmeteo:
-    label: Putrajaya
-    latitude: 2.9264
-    longitude: 101.6964
-    units: metric
-    cache: 5
+      label: Putrajaya
+      latitude: 2.9264
+      longitude: 101.6964
+      units: metric
+      cache: 5

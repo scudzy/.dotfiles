@@ -5,14 +5,23 @@
 - Developer:
       - Github:
             - icon: github.png
-              abbr: GH
               href: https://github.com/scudzy
               description: scudzy Github
+
+      - Notification:
+            - icon: github.png
+              href: https://github.com/notifications
+              description: GitHub Notification
 
       - Gitlab:
             - icon: gitlab.png
               href: https://gitlab.com/scudzy
               description: scudzy Gitlab
+
+      - Docker Hub:
+            - icon: docker.png
+              href: https://hub.docker.com/
+              description: Docker Hub
 
 - Social:
       - Reddit Modqueue:
@@ -28,6 +37,10 @@
 - Entertainment:
       - YouTube:
             - icon: youtube.png
-              abbr: YT
               href: https://youtube.com/
               description: Youtube web
+
+      - Trakt:
+            - icon: trakt.png
+              href: https://trakt.tv/
+              description: Trakt web

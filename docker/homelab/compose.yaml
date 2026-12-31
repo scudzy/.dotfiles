@@ -5,6 +5,10 @@ services:
     restart: "no"
     ports:
       - "8081:80"
+    deploy:
+      resources:
+        limits:
+          memory: 64M
 
   dozzle:
     image: amir20/dozzle:latest
@@ -15,6 +19,10 @@ services:
       - dozzle_data:/data
     ports:
       - "8082:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
 
 volumes:
   dozzle_data:
