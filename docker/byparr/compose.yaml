@@ -1,0 +1,13 @@
+services:
+  byparr:
+    image: ghcr.io/thephaseless/byparr:latest
+    container_name: byparr
+    restart: "no"
+    shm_size: "1gb"
+    tmpfs:
+      - /tmp:exec,mode=1777,size=1G
+    environment:
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_BROWSERS=2
+    ports:
+      - "127.0.0.1:8191:8191"

@@ -1,0 +1,16 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+- My Stack:
+    - Portainer:
+        icon: portainer.png
+        href: "https://localhost:9443/#!/home"
+        description: Container management
+        server: my-docker
+        container: portainer
+    - Byparr:
+        icon: byparr.png
+        href: http://localhost:8191
+        description: Cloudflare bypass
+        server: my-docker
+        container: byparr
