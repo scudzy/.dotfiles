@@ -12,14 +12,12 @@ max-cores: 4
 show-apparent-size: true
 show-relative-size: false
 no-color: false
-no-mouse: false
-non-interactive: true
+non-interactive: false
 no-progress: false
 no-cross: false
 no-hidden: false
 follow-symlinks: false
 profiling: false
-const-gc: false
 summarize: false
 use-si-prefix: true
 no-prefix: false
