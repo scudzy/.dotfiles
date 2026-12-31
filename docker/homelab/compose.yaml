@@ -1,0 +1,20 @@
+services:
+  it-tools:
+    image: corentinth/it-tools:latest
+    container_name: it-tools
+    restart: "no"
+    ports:
+      - "8081:80"
+
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: dozzle
+    restart: "no"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - dozzle_data:/data
+    ports:
+      - "8082:8080"
+
+volumes:
+  dozzle_data:
