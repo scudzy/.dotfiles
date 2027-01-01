@@ -15,7 +15,7 @@ export PATH="$VOLTA_HOME/bin:$PATH"
 
 # Core PATH assembly (deduplicated automatically)
 typeset -U path
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$DOTFILES/sh:$GOBIN:$GOROOT/bin:$VOLTA_HOME/bin:/c/Windows/System32:$PATH"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$DOTFILES/sh:$GOROOT/bin:$GOBIN:$VOLTA_HOME/bin:/c/Windows/System32:$PATH"
 
 # XDG Base Directory Specification
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
