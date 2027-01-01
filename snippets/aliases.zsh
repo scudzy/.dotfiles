@@ -65,13 +65,11 @@ alias rmi='rm -i'
 
 # single character shortcuts - be sparing!
 alias _='sudo'
-alias d='dirs -v | head -10'
 alias h='history'
 
 # editor
 alias vi='nvim'   # vim is not installed; everything goes through nvim
 alias nv='nvim'
-alias nvide='neovide --wsl --neovim-bin /home/scudzy/.local/share/zinit/plugins/neovim---neovim/nvim-linux-x86_64/bin/nvim'
 
 alias afind='ack -il'
 alias md='mkdir -p'
@@ -276,16 +274,28 @@ alias zshenv='subl ~/.dotfiles/zsh/.zshenv &'
 alias zprofile='subl ~/.dotfiles/zsh/.zprofile &'
 alias aliases='subl ~/.dotfiles/snippets/aliases.zsh &'
 alias tmux='tmux -f ~/.tmux.conf'
-alias chromium='chromium --ozone-platform=wayland'
+# alias chromium='chromium --ozone-platform=wayland'
 
-# docker
+# byparr
 alias byparr-up='docker compose -f ~/docker/byparr/compose.yaml up -d && echo "Byparr started on http://127.0.0.1:8191"'
 alias byparr-down='docker compose -f ~/docker/byparr/compose.yaml down && echo "Byparr stopped"'
 alias byparr-logs='docker logs -f byparr'
 alias byparr-status='docker ps --filter "name=byparr" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
 alias byparr-stats='docker stats byparr --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}"'
-alias blog='docker logs -ft --tail 50 byparr'
-alias plog='docker logs -ft --tail 50 portainer'
-alias dstart='sudo systemctl start docker && docker start portainer byparr'
-alias dstop='docker stop portainer byparr && sudo systemctl stop docker.socket docker.service'
 
+# docker
+alias dlog='docker logs -ft --tail 50'
+alias dstart='sudo systemctl start docker && docker start portainer byparr homepage dozzle it-tools'
+alias dstop='docker stop portainer byparr homepage dozzle it-tools && sudo systemctl stop docker.socket docker.service'
+alias d='docker'
+alias ds='docker stats --no-stream'
+alias dsf='docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}"'
+alias dps='docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
+alias dcup='docker compose up -d'
+alias di='docker images'
+
+# RAM
+alias freem='free -hw --mega'
+
+# zsh builtins
+alias w='type -a'
