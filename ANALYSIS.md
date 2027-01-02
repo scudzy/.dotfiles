@@ -29,7 +29,7 @@ The repository layout mirrors `$HOME`, ensuring transparent 1:1 mapping between 
 | `.config/` | XDG configurations (`nvim`, `tmux`, `fastfetch`, `bat`, `delta`, `eza`, `uv`, etc.) | Per-entry symlinking into `~/.config/` |
 | `.local/share/` | Font families (Terminess Nerd Font, Powerline) and terminal themes | Per-entry symlinking into `~/.local/share/` |
 | `etc/` | WSL and system templates (`wsl.conf`, `resolv.conf`, `zsh/zshenv`) | Manually copied or privileged install |
-| `install.sh` | Main idempotent installer script | Bootstraps configuration, packages, and standalone tools |
+| `deploy.sh` | Single idempotent deploy script | Declarative links, opt-in privileges, dry-run/JSON plan, `--check`, `--rollback` |
 
 ---
 
@@ -39,16 +39,17 @@ The core shell configuration does **not** rely on symlinking `~/.zshrc`.
 
 ### Bootstrapping Sequence
 1. When Zsh launches, it evaluates `/etc/zsh/zshenv` and `~/.zshenv`.
-2. The installer writes a minimal pointer block into `~/.zshenv`:
+2. `deploy.sh` writes a marker-delimited pointer block into `~/.zshenv` (preserving any user content outside the markers):
    ```sh
-   # >>> dotfiles install.sh >>>
+   # >>> dotfiles deploy.sh >>>
+   # Managed by deploy.sh — safe to delete.
    export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
    export ZDOTDIR="${ZDOTDIR:-$DOTFILES/zsh}"
-   # <<< dotfiles install.sh <<<
+   # <<< dotfiles deploy.sh <<<
    ```
 3. Zsh sets its configuration directory (`ZDOTDIR`) to `~/.dotfiles/zsh`.
 4. All subsequent startup files (`.zshrc`, `.zprofile`, `.zlogin`) are read **in place** directly from the repository.
-5. `/etc/zsh/zshenv` is configured with the identical pointer, ensuring root subshells and non-login shells correctly resolve the repository's shell environment.
+5. `/etc/zsh/zshenv` receives the identical block only with the explicit `--system-zshenv` opt-in: the existing system file (including Debian's `PATH` setup) is preserved, staged through a temp file, validated with `zsh -n`, and backed up before install.
 
 ### Benefits
 * No broken symlinks if files are added or renamed in `zsh/`.
@@ -91,20 +92,21 @@ System packages are installed through APT with defensive safeguards:
   * `libtmux` $\rightarrow$ `python3-libtmux`
   * `gnupg2` $\rightarrow$ `gnupg`
   * `dnsutils` $\rightarrow$ `bind9-dnsutils`
-* **Isolated Batch Retries**: If a batch installation fails, `install.sh` falls back to package-by-package installation so that an unavailable or conflicting package never blocks the remaining set.
+* **Isolated Batch Retries**: If a batch installation fails, `deploy.sh` falls back to package-by-package installation so that an unavailable or conflicting package never blocks the remaining set.
 
 ### Tier 3: Standalone Toolchain Engine
-Tools that require upstream installers are managed via a centralized, declarative helper function `install_standalone_tool`:
+Tools that require upstream installers are managed via a centralized helper function `tool_install`:
 
 ```bash
-install_standalone_tool "label" "binary_name" "fallback_binary_path" "confirmation_prompt" "install_command"
+tool_install "name" "binary_name" "fallback_binary_path" "url" "runner" "args" "post"
 ```
 
 Each tool follows an identical idempotent lifecycle:
 1. **Verification**: Checks if `have <bin>` succeeds or if the fallback binary path is executable.
-2. **Flag Enforcement**: Skips installation if `--skip-packages` is passed.
-3. **Interactive Confirmation**: Prompts the user (defaults to `y`; auto-accepts under `-y`/`--yes`).
-4. **Execution & Failure Tracking**: Runs through `run_sh` for dry-run plan logging and records errors in `FAILED`.
+2. **Flag Enforcement**: Skips installation if `--skip-packages` or `--no-tools` is passed.
+3. **Interactive Confirmation**: Prompts the user (defaults to `y`; auto-accepts under `-y`/`--yes`); non-interactive runs without `--yes` decline.
+4. **Download & Optional Integrity Check**: Fetches the installer to a temp directory; if a SHA-256 is pinned in `$DOTFILES/etc/tool-checksums.sha256`, verifies it with `sha256sum -c` and refuses mismatches, otherwise warns.
+5. **Execution & Failure Tracking**: Runs through `run_sh` for dry-run plan logging and records errors in `FAILED`.
 
 #### Integrated Standalone Tools:
 * **Oh My Posh**: Installed directly to `$HOME/.local/bin/oh-my-posh` without requiring root permissions.
@@ -124,25 +126,21 @@ To prevent repeated sudo password prompts during long provisioning runs, `instal
 * **Safety Verification**: Runs `sudo visudo -cf "$target"`. If syntax validation fails, the file is immediately removed to prevent locking the user out of `sudo`.
 
 ### 2. Sensitive Configs Filtering
-The `link_dir` function strictly prohibits linking credentials or local state out of the repository. Any file or directory matching the following pattern is skipped:
-```text
-rclone | chezmoi | copyq | gh | gnupg | *.gpg | *token* | *secret* | hosts.yml
-```
-Stale symlinks matching these names are also pruned prior to directory linking.
+A single `DENY` filter (`DENY_NAMES` + `DENY_PATHS`) in `deploy.sh` prohibits linking credentials, caches or local state out of the repository; `.gitignore` is also honoured via `git check-ignore`. Names matching `rclone`, `chezmoi`, `copyq`, `gh`, `gnupg`, `pulse`, `*.gpg`, `*token*`, `*secret*`, `hosts.yml` and specific paths such as `.config/pulse`, `.config/copyq/*.dat`, `.config/gh/hosts.yml` are skipped before linking, and reported by preflight when tracked in git.
 
 ---
 
 ## 6. 🎯 Profile Hierarchy & Matrix
 
-The installer supports both **piped remote bootstrapping** (for fresh, unattended machine setup) and **local interactive execution**:
+`deploy.sh` supports both **piped remote bootstrapping** (for fresh, unattended machine setup) and **local interactive execution**:
 
 ```bash
-# ⚡ Remote unattended bootstrap (clones repo, sets up passwordless sudo, provisions full profile)
-curl -fsSL 'https://gitlab.com/scudzy/dotfiles-wsl/-/raw/main/install.sh' | bash -s -- --yes --profile full
+# ⚡ Remote unattended bootstrap (clones repo and provisions full profile)
+curl -fsSL 'https://gitlab.com/scudzy/dotfiles-wsl/-/raw/main/deploy.sh' | bash -s -- --yes --profile full
 
 # 🛠️ Local interactive execution
-./install.sh --dry-run   # Preview plan without modifications
-./install.sh             # Interactive profile picker
+./deploy.sh --dry-run -p full   # Preview plan without modifications
+./deploy.sh                     # Interactive profile picker
 ```
 
 ### Profile Progression
@@ -150,12 +148,14 @@ curl -fsSL 'https://gitlab.com/scudzy/dotfiles-wsl/-/raw/main/install.sh' | bash
 [minimal] ────► [shell] ────► [full]
 ```
 
+Privileged steps are **opt-in** in every profile via `--update-repo`, `--system-zshenv`, `--chsh`, and `--passwordless-sudo` (each still confirmed interactively unless `--yes` is also given).
+
 | Component | `minimal` | `shell` | `full` |
 |---|:---:|:---:|:---:|
-| Passwordless sudo (`/etc/sudoers.d`) | ✅ | ✅ | ✅ |
+| Passwordless sudo (`--passwordless-sudo`) | opt-in | opt-in | opt-in |
 | Zsh Entry Point (`~/.zshenv`) | ✅ | ✅ | ✅ |
-| System ZDOTDIR (`/etc/zsh/zshenv`) | ✅ | ✅ | ✅ |
-| Login Shell Switch (`chsh -s zsh`) | ✅ | ✅ | ✅ |
+| System ZDOTDIR (`--system-zshenv`) | opt-in | opt-in | opt-in |
+| Login Shell Switch (`--chsh`) | opt-in | opt-in | opt-in |
 | Core Shell Tools (`curl`, `git`, `unzip`, etc.) | — | ✅ | ✅ |
 | Shell Extras (`pass`, `make`, build headers) | — | ✅ | ✅ |
 | XDG Configs (`~/.config/*`) | — | ✅ | ✅ |
@@ -173,26 +173,24 @@ curl -fsSL 'https://gitlab.com/scudzy/dotfiles-wsl/-/raw/main/install.sh' | bash
 
 ## 7. 🔄 Execution Engine & Dry-Run Planning
 
-The script avoids mutating the system during preview runs via a two-function abstraction layer:
+Every filesystem or privileged mutation is funnelled through one abstraction layer:
 
-* **`run "$@"`**: Executes shell commands directly or journals them to `PLAN_ROWS`.
-* **`run_sh "$command"`**: Executes shell strings via `bash -c` or journals them to `PLAN_ROWS`.
+* **`run <op> <src> <dest> <command...>`**: Executes an array command, or only records it.
+* **`run_sh <op> <src> <dest> <script>`**: Executes a shell string via `bash -c`, or only records it.
 
 ### The Action Journal
-Every modifying step appends `<phase>|<command>` to `PLAN_ROWS`. In `--dry-run` mode:
-* Actual mutations are short-circuited.
+Every modifying step appends `<phase>|<op>|<src>|<dest>|<command>` to `PLAN`. In `--dry-run` / `--plan` mode:
+* Execution is replaced by plan-only recording; no mutation can bypass the gate.
 * No false success messages (such as `✔ linked` or `✔ wrote`) are emitted.
-* At script completion, `print_plan()` renders a grouped breakdown of pending actions by phase:
+* At completion, `print_plan()` renders a grouped breakdown by phase, while `--plan` emits the same journal as JSON.
 
 ```text
 ════════════════ PLAN ════════════════
-  Shell extras                                     2  action(s)
-  XDG configs                                      1  action(s)
-  Home dotfiles                                    2  action(s)
-  Directories referenced by the zsh config         2  action(s)
-  fastfetch themes (greeting needs archey.jsonc)   1  action(s)
+  Deploying symlinks                               275  action(s)
+  Core shell tools                                   1  action(s)
+  zsh entry point (~/.zshenv -> ZDOTDIR)             1  action(s)
   ──────────────────────────────────────
-  8 action(s) would run.
+  278 action(s) would run.
 
   Nothing was changed. Re-run without --dry-run to apply.
 ```
@@ -202,23 +200,23 @@ Every modifying step appends `<phase>|<command>` to `PLAN_ROWS`. In `--dry-run` 
 ## 8. 💾 Symlink & Backup Subsystem
 
 ### Per-Entry Linking
-`link_dir` iterates the contents of source directories rather than linking the top-level directory. For example, `~/.config/bat` is symlinked to `~/.dotfiles/.config/bat`, while `~/.config` remains a physical directory. This allows other tools to write to `~/.config` without dirtying or breaking the git repository.
+The declarative `DIR_LINKS` / `FILE_LINKS` tables drive `link_entry`. For `entries` mode, `deploy.sh` iterates the contents of source directories rather than linking the top-level directory. For example, `~/.config/bat` is symlinked to `~/.dotfiles/.config/bat`, while `~/.config` remains a physical directory. This allows other tools to write to `~/.config` without dirtying or breaking the git repository.
 
 ### Circular Reference & Stale Link Safeguards
-* **Canonical Path Resolution**: `readlink -f` verifies both the source and target. If a destination already resolves to the source, the link is confirmed and left untouched.
-* **Self-Reference Guard**: Destination paths that point back into the source tree are skipped to prevent symlink loops.
-* **Non-Destructive Backups**: When a target already exists as a regular file or non-symlinked directory, it is moved to `$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)/` before the link is created.
+* **Canonical Path Resolution**: `realpath` verifies source and destination. If a destination already resolves to the source, the link is confirmed and left untouched.
+* **Never Follow Symlinks on Backup**: `backup_path` only moves `$dest` itself, never its resolved target; any path outside `$HOME` is refused.
+* **Non-Destructive Backups**: When a target already exists as a regular file or non-symlinked directory, it is moved to `$HOME/.dotfiles-backup/<timestamp>-<pid>/` before the link is created.
+
+### State Journal & Rollback
+Created links and backups are recorded in `$XDG_STATE_HOME/dotfiles/last-links.tsv` and `last-backups.tsv`. `--rollback` removes only links still pointing at their recorded source and restores backups, refusing to overwrite anything the user changed since deploy (except a managed ZDOTDIR stub written by `deploy.sh`).
 
 ---
 
 ## 9. ✅ Health & Verification Subsystem
 
-At the conclusion of the installation run, the `verify()` function validates system state:
+`check_state()` (run automatically after apply and standalone via `--check`) validates system state against the selected profile:
 
-1. **Path Presence**: Verifies essential runtime files exist:
-   * `zsh/.zshrc`, `zsh/.zshenv`
-   * `snippets/*.zsh` (all 10 modular zsh snippets)
-   * Fastfetch theme templates (`archey.jsonc`, `examples/8.jsonc`)
-2. **Zsh Syntax Compilation**: Runs `zsh -n` across all repository startup scripts to catch syntax regressions.
-3. **Binary PATH Availability**: When running under `shell` or `full` profiles, verifies that `oh-my-posh`, `uv`, `rclone`, `speedtest`, and `volta` are resolvable on `PATH`.
-4. **Summary & Error Reporting**: Accumulates failed operations in `FAILED` and exits with status code `1` if any step failed, providing a consolidated list of errors.
+1. **Managed ZDOTDIR Block**: `~/.zshenv` contains both `MARKER_BEGIN` and `MARKER_END`.
+2. **Declared Link Verification**: Every entry in `FILE_LINKS` and `DIR_LINKS` up to the chosen profile rank resolves to the expected repo source; wrong links, missing links and stale targets are reported.
+3. **Syntax Compilation**: Runs `zsh -n` on `zsh/` and `snippets/*.zsh`, and `bash -n` on `sh/*.sh` and `.config/bash/*`.
+4. **Summary & Error Reporting**: Accumulates failed operations in `FAILED`, exits with status code `1` on failure, and prints a consolidated list of errors plus manual follow-ups.

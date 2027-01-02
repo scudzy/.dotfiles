@@ -19,7 +19,7 @@ Personal dotfiles optimized for **Windows 11 + WSL2** running **Debian GNU/Linux
 * ⚡ **JavaScript Toolchain** — Seamless Node, npm, pnpm, and yarn version switching powered by [Volta](https://volta.sh/).
 * 🌐 **Cloud & Networking** — Upstream [Rclone](https://rclone.org/) integration, official [Ookla Speedtest](https://www.speedtest.net/apps/cli) CLI, and network diagnostics.
 * 🔤 **Typography & Fonts** — Powerline and Terminess Nerd Font families pre-configured in `~/.local/share/fonts`.
-* 🛡️ **Automated Provisioning** — Robust, idempotent [`install.sh`](file:///\\wsl$\Debian\home\scudzy\.dotfiles\install.sh) with interactive profiles, grouped dry-run planning, and optional passwordless sudo configuration.
+* 🛡️ **Automated Provisioning** — One elegant, idempotent [`deploy.sh`](deploy.sh) with profiles, true read-only dry-run/JSON plan, `--check`, `--rollback`, and strictly opt-in privileged steps.
 
 ---
 
@@ -29,7 +29,7 @@ The repository mirrors `$HOME` so files map 1:1 onto where they live:
 
 ```text
 ~/.dotfiles/
-├── 🚀 install.sh             # Bootstrap installer (idempotent, dry-run plan)
+├── 🚀 deploy.sh              # Single deploy script (plan, check, rollback, apply)
 ├── 📖 README.md              # Main documentation
 ├── 📐 ANALYSIS.md            # Technical architecture & design specification
 ├── 🐚 zsh/                   # ZDOTDIR target (.zshenv, .zshrc, .zprofile, .zlogin)
@@ -74,10 +74,13 @@ Zsh reads `~/.dotfiles/zsh/.zshrc` **directly in place**.
 Bootstrap a fresh Debian/WSL environment unattended with a single command:
 
 ```bash
-curl -fsSL 'https://gitlab.com/scudzy/dotfiles-wsl/-/raw/main/install.sh' | bash -s -- --yes --profile full
+curl -fsSL 'https://gitlab.com/scudzy/dotfiles-wsl/-/raw/main/deploy.sh' | bash -s -- --yes --profile full
 
-curl -fsSL 'https://raw.githubusercontent.com/scudzy/.dotfiles/main/install.sh' | bash -s -- --yes --profile full
+curl -fsSL 'https://raw.githubusercontent.com/scudzy/.dotfiles/main/deploy.sh' | bash -s -- --yes --profile full
 ```
+
+> [!NOTE]
+> Privileged steps (`/etc/zsh/zshenv`, `chsh`, passwordless sudo, `git pull`) are **never** enabled by `--yes` alone; pass their opt-in flags explicitly.
 
 ### 🛠️ Interactive / Manual Install
 Clone the repository manually to inspect options or run a dry-run first:
@@ -87,52 +90,66 @@ git clone git@gitlab.com:scudzy/dotfiles-wsl.git ~/.dotfiles
 cd ~/.dotfiles
 
 # 1. Preview every action without touching the system
-./install.sh --dry-run
+./deploy.sh --dry-run -p full
 
-# 2. Run interactive installation (prompts for profile & options)
-./install.sh
+# 2. Run interactive deployment (prompts for profile & opt-in steps)
+./deploy.sh
 ```
 
-### 🎯 Install Profiles
+### 🎯 Deploy Profiles
 
 | Profile | Description | What Gets Configured |
 |---|---|---|
-| `minimal` | Shell entry points only | `~/.zshenv`, `/etc/zsh/zshenv`, login shell (`chsh`), passwordless sudo |
-| `shell` *(recommended)* | Complete CLI workstation | `minimal` + APT packages, `.config/*`, fonts, Oh My Posh, uv, Rclone, Speedtest, Volta, `~/sh` |
-| `full` | Complete development suite | `shell` + Neovim, tmux + TPM, Git config, XFCE terminal color schemes, full package manifest |
+| `minimal` | Shell entry points & core tools | `~/.zshenv`, `.config/bash/*`, core APT tools (system steps opt-in) |
+| `shell` *(recommended)* | Complete CLI workstation | `minimal` + `.config/*`, `~/sh`, `~/docker`, fonts, Oh My Posh, uv, Rclone, Speedtest, Volta |
+| `full` | Complete development suite | `shell` + Neovim, tmux + TPM, Git/XFCE/GNUpg configs, full package manifest |
 
 For automated or unattended provisioning:
 ```bash
-./install.sh --profile full --yes
+./deploy.sh --profile full --yes
 ```
 
 ---
 
-## 🛠️ Installer Options & Flags
+## 🛠️ Deploy Options & Modes
 
-| Flag | Description |
+| Mode / Flag | Description |
 |---|---|
 | `-p, --profile NAME` | Select profile: `minimal`, `shell`, or `full` |
-| `-n, --dry-run` | Print the exact grouped action plan and exit without modifying the system |
-| `-y, --yes` | Answer "yes" to all prompts (defaults profile to `full`) |
-| `-v, --verbose` | Narrate all decisions (including already installed/linked items) |
-| `-q, --quiet` | Show progress, warnings, errors, and summary only |
-| `--skip-packages` | Symlink configurations and shell entries only; skip package/tool installs |
+| `-n, --dry-run` | True read-only plan; every mutation goes through a no-op backend |
+| `--plan` | Machine-readable JSON dry-run plan on stdout |
+| `--check` | Verify declared links, managed ZDOTDIR block, and shell syntax |
+| `--rollback` | Undo the last apply using the recorded backup/link journal |
+| `-y, --yes` | Answer "yes" to non-privileged prompts (defaults profile to `full`) |
+| `-v, --verbose` | Narrate decisions that lead to no action |
+| `-q, --quiet` | Progress, warnings, errors, and summary only |
+| `--skip-packages` | Link configs only; skip APT and standalone tools |
+| `--no-tools` | Skip tier-3 standalone tools (still install APT) |
+| `--backup-dir DIR` | Override `~/.dotfiles-backup` |
 | `-h, --help` | Display command usage and profile reference |
+
+### 🔐 Opt-In Privileged Steps
+
+| Flag | Effect |
+|---|---|
+| `--update-repo` | `git pull --ff-only` (refuses a dirty worktree) |
+| `--system-zshenv` | Append/update managed ZDOTDIR block in `/etc/zsh/zshenv` (preserves existing content) |
+| `--chsh` | Register zsh in `/etc/shells` and set login shell |
+| `--passwordless-sudo` | Write `/etc/sudoers.d/$USER` with `NOPASSWD:ALL`, validated via `visudo -cf` |
+
+Each flag is still confirmed interactively unless `--yes` is also given; none is enabled implicitly.
 
 ### 🔍 Grouped Dry-Run Planning
 
-The `--dry-run` mode logs no false mutations. Every command that *would* run is journalled by phase and rendered into a high-level summary plan:
+Every command that *would* run is journalled by phase and rendered into a summary:
 
 ```text
 ════════════════ PLAN ════════════════
-  Shell extras                                     2  action(s)
-  XDG configs                                      1  action(s)
-  Home dotfiles                                    2  action(s)
-  Directories referenced by the zsh config         2  action(s)
-  fastfetch themes (greeting needs archey.jsonc)   1  action(s)
+  Deploying symlinks                               275  action(s)
+  Core shell tools                                   1  action(s)
+  zsh entry point (~/.zshenv -> ZDOTDIR)             1  action(s)
   ──────────────────────────────────────
-  8 action(s) would run.
+  278 action(s) would run.
 
   Nothing was changed. Re-run without --dry-run to apply.
 ```
@@ -142,7 +159,7 @@ The `--dry-run` mode logs no false mutations. Every command that *would* run is 
 ## 📦 Package & Tooling Architecture
 
 ### 1. Zinit Ownership Isolation
-APT never installs tools managed directly by Zinit from GitHub releases. `install.sh` enforces this centrally via `ZINIT_PROVIDES` before querying APT:
+APT never installs tools managed directly by Zinit from GitHub releases. `deploy.sh` enforces this centrally via `ZINIT_PROVIDES` before querying APT:
 
 ```text
 bat  chroma  delta  direnv  dust  eza  fastfetch  fd  fzf  gdu  gh
@@ -160,14 +177,17 @@ Fast standalone CLI tools are checked before installation and provisioned cleanl
 * 📶    **[Ookla Speedtest](https://www.speedtest.net/apps/cli)** — Official Ookla repository setup via PackageCloud.
 * ⚡     **[Volta](https://volta.sh/)** — JavaScript runtime manager installed via `get.volta.sh`.
 
-### 3. Passwordless Sudo
-If not already active, the installer can write a dedicated drop-in file to `/etc/sudoers.d/$(id -un)` with `0440` permissions, validated with `sudo visudo -cf` before activating to guarantee safe syntax.
+### 3. Supply-Chain Verification
+Upstream installers are downloaded to a temp directory rather than piped straight into a shell. Pin a SHA-256 per installer in `$DOTFILES/etc/tool-checksums.sha256` (`<sha256>  <name>.install.sh`) and `deploy.sh` will refuse to run any that fails verification; unpinned installers emit a warning.
+
+### 4. Passwordless Sudo
+Opt in with `--passwordless-sudo` (and `--yes` for unattended runs) to write `/etc/sudoers.d/$(id -un)` with `0440` permissions, validated with `sudo visudo -cf` before activating.
 
 ---
 
 ## 📋 Post-Installation Checklist
 
-After running `install.sh`, complete these quick manual follow-ups:
+After running `deploy.sh`, complete these quick manual follow-ups:
 
 1. **Neovim Plugins** 📝: Open `nvim` and run `:PlugInstall` (auto-bootstraps on first start).
 2. **tmux Plugins** 🪟: Launch `tmux` and press <kbd>prefix</kbd> + <kbd>I</kbd> (Shift + i) to fetch TPM plugins.
@@ -183,7 +203,7 @@ After running `install.sh`, complete these quick manual follow-ups:
 ## 🔒 Security & Secrets
 
 > [!WARNING]
-> Credential-bearing files are intentionally excluded from version control and will **never** be symlinked by `install.sh`:
+> Credential-bearing files are intentionally excluded from version control and will **never** be symlinked by `deploy.sh` (the `DENY` filter also honours `.gitignore`):
 
 | File / Pattern | Purpose |
 |---|---|

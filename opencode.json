@@ -1,0 +1,16 @@
+{
+  "mcp": {
+    "servers": {
+      "xerj": {
+        "type": "local",
+        "command": [
+          "/home/scudzy/.local/bin/xerj",
+          "mcp"
+        ],
+        "environment": {
+          "XERJ_URL": "http://localhost:9200"
+        }
+      }
+    }
+  }
+}

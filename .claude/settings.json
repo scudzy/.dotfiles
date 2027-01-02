@@ -1,0 +1,39 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/home/scudzy/.local/bin/xerj' init hook --project '/home/scudzy/.dotfiles'",
+            "timeout": 7
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/home/scudzy/.local/bin/xerj' init hook --project '/home/scudzy/.dotfiles'",
+            "timeout": 6
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/home/scudzy/.local/bin/xerj' init hook --project '/home/scudzy/.dotfiles'",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

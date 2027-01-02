@@ -1,0 +1,8 @@
+# Optional SHA-256 pins for deploy.sh standalone tool installers.
+# Format (same as sha256sum): <64-hex-digest>  <name>.install.sh
+# Names: oh-my-posh, uv, rclone, speedtest, volta
+# Upstream publishes checksums for some installers; when a name is pinned here,
+# deploy.sh verifies the downloaded script with `sha256sum -c` and refuses to run
+# it on mismatch. Unpinned tools are warned about, not blocked.
+# Example:
+# 0000000000000000000000000000000000000000000000000000000000000000  uv.install.sh
